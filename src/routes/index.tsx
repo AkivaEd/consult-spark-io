@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion, useScroll, useTransform } from "motion/react";
 import { useRef, useState } from "react";
-import { ArrowRight, Globe, Shield, FolderKanban, Plus, Minus, Sparkles } from "lucide-react";
+import { ArrowRight, Globe, Shield, FolderKanban, Plus, Minus, Sparkles, Play, Mail, Send, MapPin } from "lucide-react";
 
 import { LangProvider, useLang, t } from "@/lib/lang";
 import { content, type Lang } from "@/lib/content";
@@ -151,12 +151,13 @@ function Landing() {
 
           {/* Floating product visualization */}
           <Reveal delay={0.4}>
-            <div className="relative mt-16 drift-y">
+            <div className="relative mt-16 levitate">
               <div
-                className="absolute -inset-6 rounded-[2rem] opacity-60 blur-2xl"
+                className="absolute -inset-8 rounded-[2rem] opacity-70 blur-3xl"
                 style={{ background: "var(--gradient-brand)" }}
               />
-              <div className="relative overflow-hidden rounded-2xl border border-border glass p-5 shadow-2xl">
+              <div className="relative overflow-hidden rounded-2xl border border-border glass floating-card p-5 shadow-2xl">
+                <div className="sheen-overlay" />
                 <div className="mb-4 flex items-center gap-1.5">
                   <span className="size-2.5 rounded-full bg-red-400/70" />
                   <span className="size-2.5 rounded-full bg-yellow-400/70" />
@@ -201,7 +202,86 @@ function Landing() {
           </Reveal>
         </motion.section>
 
+        {/* VIDEO */}
+        <section id="video" className="py-20 sm:py-24">
+          <Reveal>
+            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-brand">
+              {t(content.video.eyebrow, lang)}
+            </p>
+            <h2 className="mt-3 max-w-2xl font-display text-3xl font-bold leading-tight sm:text-5xl">
+              {t(content.video.title, lang)}
+            </h2>
+            <p className="mt-4 max-w-xl text-base text-muted-foreground">{t(content.video.sub, lang)}</p>
+          </Reveal>
+
+          <Reveal delay={0.15}>
+            <div className="relative mt-10 levitate">
+              <div
+                className="absolute -inset-10 rounded-[2.5rem] opacity-70 blur-3xl"
+                style={{ background: "var(--gradient-brand)" }}
+              />
+              <div className="relative overflow-hidden rounded-3xl border border-border glass floating-card">
+                <div className="sheen-overlay" />
+                <div className="relative aspect-video w-full">
+                  {/* Decorative video placeholder — drop a <video> here when ready */}
+                  <div
+                    className="absolute inset-0"
+                    style={{
+                      background:
+                        "radial-gradient(ellipse at 30% 30%, color-mix(in oklab, var(--brand) 55%, transparent), transparent 60%), radial-gradient(ellipse at 70% 70%, color-mix(in oklab, var(--brand-glow) 45%, transparent), transparent 60%), var(--surface)",
+                    }}
+                  />
+                  <div className="absolute inset-0 grid-bg opacity-60" />
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <button
+                      aria-label="Play"
+                      className="group relative inline-flex size-20 items-center justify-center rounded-full border border-white/20 bg-white/10 backdrop-blur-md transition-all hover:scale-110 sm:size-24"
+                    >
+                      <span className="absolute inset-0 rounded-full pulse-dot" />
+                      <span
+                        className="absolute inset-0 rounded-full opacity-70 blur-xl"
+                        style={{ background: "var(--brand)" }}
+                      />
+                      <Play className="relative ml-1 size-7 fill-white text-white sm:size-8" />
+                    </button>
+                  </div>
+                  <div className="absolute bottom-4 left-5 right-5 flex items-center justify-between text-[11px] font-mono uppercase tracking-widest text-white/80">
+                    <span className="inline-flex items-center gap-2">
+                      <span className="size-1.5 rounded-full bg-brand pulse-dot" />
+                      {t(content.video.caption, lang)}
+                    </span>
+                    <span>00:90</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+
+          {/* Under-video stats block */}
+          <Reveal delay={0.25}>
+            <div className="relative mt-8 overflow-hidden rounded-2xl border border-border glass p-6 sm:p-8">
+              <div className="sheen-overlay" />
+              <div className="relative grid grid-cols-2 gap-6 sm:grid-cols-4">
+                {content.underVideo.items.map((it, i) => {
+                  const value = typeof it.v === "string" ? it.v : t(it.v, lang);
+                  return (
+                    <div key={i} className="flex flex-col gap-1">
+                      <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                        {t(it.k, lang)}
+                      </span>
+                      <span className="font-display text-2xl font-bold text-gradient sm:text-3xl">
+                        {value}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </Reveal>
+        </section>
+
         {/* SERVICES */}
+
         <Section id="services" eyebrow={t(content.services.eyebrow, lang)} title={t(content.services.title, lang)}>
           <div className="grid gap-4 sm:grid-cols-3">
             {content.services.items.map((s, i) => {
@@ -360,20 +440,104 @@ function Landing() {
       </main>
 
       {/* FOOTER */}
-      <footer className="border-t border-border">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex size-6 items-center justify-center rounded-md bg-gradient-to-br from-brand to-brand-glow">
-              <Sparkles className="size-3 text-white" />
-            </span>
-            <span className="font-display text-sm font-bold tracking-tight">SOVEREIGN/CO</span>
+      <footer className="relative mt-10 border-t border-border">
+        <div
+          className="pointer-events-none absolute inset-x-0 -top-px h-px"
+          style={{
+            background:
+              "linear-gradient(90deg, transparent, color-mix(in oklab, var(--brand) 60%, transparent), transparent)",
+          }}
+        />
+        <div
+          className="pointer-events-none absolute inset-0 -z-10 opacity-60"
+          style={{
+            background:
+              "radial-gradient(ellipse at 20% 0%, color-mix(in oklab, var(--brand) 18%, transparent), transparent 50%), radial-gradient(ellipse at 80% 100%, color-mix(in oklab, var(--brand-glow) 18%, transparent), transparent 55%)",
+          }}
+        />
+        <div className="mx-auto max-w-6xl px-5 py-14">
+          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+            {/* Brand */}
+            <div className="lg:col-span-1">
+              <a href="#top" className="flex items-center gap-2">
+                <span className="inline-flex size-7 items-center justify-center rounded-md bg-gradient-to-br from-brand to-brand-glow shadow-[0_0_18px_var(--brand)]">
+                  <Sparkles className="size-3.5 text-white" />
+                </span>
+                <span className="font-display text-base font-bold tracking-tight">SOVEREIGN/CO</span>
+              </a>
+              <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
+                {t(content.footer.tagline, lang)}
+              </p>
+              <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-border bg-card/40 px-3 py-1.5 text-[11px] text-muted-foreground">
+                <MapPin className="size-3 text-brand" />
+                {lang === "en" ? "Remote · Worldwide" : "Удалённо · По всему миру"}
+              </div>
+            </div>
+
+            {/* Product */}
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-brand">
+                {t(content.footer.columns.product, lang)}
+              </p>
+              <ul className="mt-4 space-y-2.5 text-sm">
+                <li><a href="#services" className="text-muted-foreground transition-colors hover:text-foreground">{t(content.footer.links.services, lang)}</a></li>
+                <li><a href="#process" className="text-muted-foreground transition-colors hover:text-foreground">{t(content.footer.links.process, lang)}</a></li>
+                <li><a href="#results" className="text-muted-foreground transition-colors hover:text-foreground">{t(content.footer.links.results, lang)}</a></li>
+                <li><a href="#faq" className="text-muted-foreground transition-colors hover:text-foreground">{t(content.footer.links.faq, lang)}</a></li>
+              </ul>
+            </div>
+
+            {/* Company */}
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-brand">
+                {t(content.footer.columns.company, lang)}
+              </p>
+              <ul className="mt-4 space-y-2.5 text-sm">
+                <li><a href="#why" className="text-muted-foreground transition-colors hover:text-foreground">{t(content.footer.links.about, lang)}</a></li>
+                <li><a href="#video" className="text-muted-foreground transition-colors hover:text-foreground">{lang === "en" ? "Watch" : "Видео"}</a></li>
+                <li><a href="#cta" className="text-muted-foreground transition-colors hover:text-foreground">{t(content.nav.cta, lang)}</a></li>
+                <li><a href="#" className="text-muted-foreground transition-colors hover:text-foreground">{t(content.footer.links.privacy, lang)}</a></li>
+              </ul>
+            </div>
+
+            {/* Contact */}
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-brand">
+                {t(content.footer.columns.contact, lang)}
+              </p>
+              <ul className="mt-4 space-y-3 text-sm">
+                <li>
+                  <a href={`mailto:${content.footer.links.email}`} className="group inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground">
+                    <span className="inline-flex size-7 items-center justify-center rounded-md border border-border bg-card/60 text-brand transition-colors group-hover:border-brand/40">
+                      <Mail className="size-3.5" />
+                    </span>
+                    {content.footer.links.email}
+                  </a>
+                </li>
+                <li>
+                  <a href="#" className="group inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground">
+                    <span className="inline-flex size-7 items-center justify-center rounded-md border border-border bg-card/60 text-brand transition-colors group-hover:border-brand/40">
+                      <Send className="size-3.5" />
+                    </span>
+                    {content.footer.links.telegram}
+                  </a>
+                </li>
+              </ul>
+            </div>
           </div>
-          <p className="max-w-md text-xs text-muted-foreground">{t(content.footer.tagline, lang)}</p>
-          <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
-            © 2026 · {t(content.footer.rights, lang)}
-          </p>
+
+          <div className="mt-12 flex flex-col gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+              © 2026 SOVEREIGN/CO · {t(content.footer.rights, lang)}
+            </p>
+            <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+              <span className="size-1.5 rounded-full bg-green-400 pulse-dot" />
+              {lang === "en" ? "All systems online" : "Все системы в строю"}
+            </div>
+          </div>
         </div>
       </footer>
+
     </div>
   );
 }

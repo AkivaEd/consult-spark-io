@@ -168,11 +168,46 @@ export const content = {
     emailPlaceholder: { en: "Your email", ru: "Ваш email" },
     emailButton: { en: "Send", ru: "Отправить" },
   },
+  video: {
+    eyebrow: { en: "Watch / 90 sec", ru: "Видео / 90 сек" },
+    title: { en: "Your infrastructure, in motion", ru: "Ваша инфраструктура в движении" },
+    sub: {
+      en: "A 90-second look at how independent setups stay online while platforms churn.",
+      ru: "90 секунд про то, как своё остаётся в строю, пока платформы лихорадит.",
+    },
+    caption: { en: "Self-hosted. Encrypted. Yours.", ru: "Своё. Зашифровано. Под вашим контролем." },
+  },
+  underVideo: {
+    eyebrow: { en: "What you get / 06", ru: "Что получаете / 06" },
+    title: { en: "Calm, owned, online", ru: "Спокойно, своё, в онлайне" },
+    items: [
+      { k: { en: "Uptime", ru: "Аптайм" }, v: "99.98%" },
+      { k: { en: "Avg. launch", ru: "Запуск" }, v: { en: "48h", ru: "48ч" } },
+      { k: { en: "Data residency", ru: "Где данные" }, v: { en: "You choose", ru: "Вы выбираете" } },
+      { k: { en: "Lock-in", ru: "Привязка" }, v: { en: "None", ru: "Нет" } },
+    ],
+  },
   footer: {
     tagline: {
       en: "Independent infrastructure for small business — worldwide.",
       ru: "Независимая инфраструктура для малого бизнеса — по всему миру.",
     },
     rights: { en: "All rights reserved", ru: "Все права защищены" },
+    columns: {
+      product: { en: "Product", ru: "Продукт" },
+      company: { en: "Company", ru: "Компания" },
+      contact: { en: "Contact", ru: "Контакты" },
+    },
+    links: {
+      services: { en: "Services", ru: "Услуги" },
+      process: { en: "Process", ru: "Процесс" },
+      faq: { en: "FAQ", ru: "Вопросы" },
+      about: { en: "About", ru: "О нас" },
+      results: { en: "Results", ru: "Результаты" },
+      privacy: { en: "Privacy", ru: "Конфиденциальность" },
+      email: "hello@sovereign.co",
+      telegram: "@sovereign_co",
+    },
   },
 } as const;
+

@@ -93,6 +93,10 @@
   0%, 100% { transform: translateY(0px); }
   50% { transform: translateY(-12px); }
 }
+@keyframes levitate {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-18px) rotate(-0.4deg); }
+}
 @keyframes grid-pan {
   0% { background-position: 0 0; }
   100% { background-position: 60px 60px; }
@@ -106,6 +110,18 @@
   70% { box-shadow: 0 0 0 14px color-mix(in oklab, var(--brand) 0%, transparent); }
   100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--brand) 0%, transparent); }
 }
+@keyframes aurora-spin {
+  0% { transform: rotate(0deg) scale(1.2); }
+  100% { transform: rotate(360deg) scale(1.2); }
+}
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.55; filter: blur(80px); }
+  50% { opacity: 0.85; filter: blur(100px); }
+}
+@keyframes sheen {
+  0% { transform: translateX(-120%) skewX(-20deg); }
+  100% { transform: translateX(220%) skewX(-20deg); }
+}
 
 @utility orb {
   position: absolute;
@@ -113,11 +129,31 @@
   filter: blur(80px);
   opacity: 0.55;
   pointer-events: none;
+  will-change: transform, opacity, filter;
+}
+@utility orb-float { animation: float-slow 16s ease-in-out infinite, glow-pulse 10s ease-in-out infinite; }
+@utility orb-float-alt { animation: float-slow-alt 22s ease-in-out infinite, glow-pulse 14s ease-in-out infinite; }
+@utility drift-y { animation: drift 6s ease-in-out infinite; }
+@utility levitate { animation: levitate 9s ease-in-out infinite; }
+@utility aurora {
+  position: absolute;
+  inset: -30%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    color-mix(in oklab, var(--brand) 35%, transparent) 60deg,
+    transparent 120deg,
+    color-mix(in oklab, var(--brand-glow) 35%, transparent) 200deg,
+    transparent 260deg,
+    color-mix(in oklab, var(--accent) 30%, transparent) 320deg,
+    transparent 360deg
+  );
+  filter: blur(90px);
+  opacity: 0.45;
+  animation: aurora-spin 40s linear infinite;
+  pointer-events: none;
   will-change: transform;
 }
-@utility orb-float { animation: float-slow 16s ease-in-out infinite; }
-@utility orb-float-alt { animation: float-slow-alt 22s ease-in-out infinite; }
-@utility drift-y { animation: drift 6s ease-in-out infinite; }
 @utility grid-bg {
   background-image:
     linear-gradient(to right, color-mix(in oklab, white 6%, transparent) 1px, transparent 1px),
@@ -145,9 +181,32 @@
   border: 1px solid transparent;
   animation: shimmer 6s linear infinite;
 }
+@utility sheen-overlay {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: inherit;
+}
+@utility sheen-overlay::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, white 18%, transparent), transparent);
+  animation: sheen 8s ease-in-out infinite;
+}
 @utility pulse-dot { animation: pulse-ring 2.4s ease-out infinite; }
 @utility glass {
-  background-color: color-mix(in oklab, var(--surface) 60%, transparent);
-  backdrop-filter: blur(18px) saturate(140%);
+  background-color: color-mix(in oklab, var(--surface) 55%, transparent);
+  backdrop-filter: blur(20px) saturate(150%);
   border: 1px solid var(--color-border);
+}
+@utility floating-card {
+  box-shadow:
+    0 30px 80px -20px color-mix(in oklab, var(--brand) 30%, transparent),
+    0 10px 40px -10px color-mix(in oklab, black 60%, transparent),
+    inset 0 1px 0 color-mix(in oklab, white 8%, transparent);
 }

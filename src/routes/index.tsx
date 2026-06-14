@@ -1,27 +1,44 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { motion, useScroll, useTransform } from "motion/react";
+import { motion, useScroll, useTransform, AnimatePresence } from "motion/react";
 import { useRef, useState } from "react";
-import { ArrowRight, Globe, Shield, FolderKanban, Plus, Minus, Sparkles, Play, Mail, Send, MapPin } from "lucide-react";
+import {
+  ArrowRight,
+  Brain,
+  Bot,
+  Workflow,
+  Plus,
+  Minus,
+  Sparkles,
+  Play,
+  Mail,
+  Send,
+  MapPin,
+  Cpu,
+  Zap,
+  Activity,
+  Check,
+} from "lucide-react";
 
 import { LangProvider, useLang, t } from "@/lib/lang";
 import { content, type Lang } from "@/lib/content";
 import { FloatingBackground } from "@/components/FloatingBackground";
+import { NeuralWeb } from "@/components/NeuralWeb";
 import { Reveal } from "@/components/Reveal";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Websites, security & CRM for small business — your own infrastructure" },
+      { title: "AI Consulting — Strategy, Agents, Deployment | SOVEREIGN/AI" },
       {
         name: "description",
         content:
-          "Self-hosted websites, private VPN and CRM for small business worldwide. Your data under your control. Free audit.",
+          "Boutique AI consulting for ambitious teams worldwide. We design, deploy and orchestrate custom AI agents, copilots and automations. Private models. Measurable ROI.",
       },
-      { property: "og:title", content: "Websites, security & CRM — all on your own" },
+      { property: "og:title", content: "SOVEREIGN/AI — AI Consulting that ships" },
       {
         property: "og:description",
         content:
-          "Self-hosted websites, private VPN and CRM for small business worldwide. Free audit.",
+          "Custom AI agents, RAG and automations for ambitious teams. Pilot in 2 weeks. Join the Q1 waitlist.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -70,6 +87,9 @@ function Landing() {
   return (
     <div className="relative min-h-screen text-foreground">
       <FloatingBackground />
+      <div className="pointer-events-none fixed inset-0 -z-10 opacity-60">
+        <NeuralWeb density={18} />
+      </div>
 
       {/* Nav */}
       <nav className="sticky top-0 z-50 glass">
@@ -78,7 +98,9 @@ function Landing() {
             <span className="inline-flex size-7 items-center justify-center rounded-md bg-gradient-to-br from-brand to-brand-glow shadow-[0_0_18px_var(--brand)]">
               <Sparkles className="size-3.5 text-white" />
             </span>
-            <span className="font-display text-base font-bold tracking-tight">SOVEREIGN/CO</span>
+            <span className="font-display text-base font-bold tracking-tight">
+              {t(content.brand, lang)}
+            </span>
           </a>
           <div className="hidden items-center gap-7 text-xs text-muted-foreground sm:flex">
             <a href="#services" className="hover:text-foreground transition-colors">
@@ -94,7 +116,15 @@ function Landing() {
               {t(content.nav.faq, lang)}
             </a>
           </div>
-          <LangSwitch />
+          <div className="flex items-center gap-3">
+            <a
+              href="#waitlist"
+              className="hidden rounded-full bg-brand/15 px-3 py-1.5 text-[11px] font-medium text-brand ring-1 ring-brand/30 transition-all hover:bg-brand/25 sm:inline-flex"
+            >
+              {t(content.nav.cta, lang)}
+            </a>
+            <LangSwitch />
+          </div>
         </div>
       </nav>
 
@@ -134,7 +164,7 @@ function Landing() {
           <Reveal delay={0.3}>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <a
-                href="#cta"
+                href="#waitlist"
                 className="group inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-6 py-4 text-sm font-medium text-brand-foreground shadow-[var(--shadow-glow)] transition-all hover:shadow-[var(--shadow-glow-strong)] hover:-translate-y-0.5"
               >
                 {t(content.hero.primary, lang)}
@@ -149,7 +179,7 @@ function Landing() {
             </div>
           </Reveal>
 
-          {/* Floating product visualization */}
+          {/* Floating AI dashboard visualization */}
           <Reveal delay={0.4}>
             <div className="relative mt-16 levitate">
               <div
@@ -158,22 +188,23 @@ function Landing() {
               />
               <div className="relative overflow-hidden rounded-2xl border border-border glass floating-card p-5 shadow-2xl">
                 <div className="sheen-overlay" />
-                <div className="mb-4 flex items-center gap-1.5">
+                <NeuralWeb density={10} />
+                <div className="relative mb-4 flex items-center gap-1.5">
                   <span className="size-2.5 rounded-full bg-red-400/70" />
                   <span className="size-2.5 rounded-full bg-yellow-400/70" />
                   <span className="size-2.5 rounded-full bg-green-400/70" />
-                  <span className="ml-3 text-[10px] font-mono text-muted-foreground">
-                    your-domain.com
+                  <span className="ml-3 font-mono text-[10px] text-muted-foreground">
+                    agent.sovereign.ai / orchestrator
                   </span>
                 </div>
-                <div className="grid grid-cols-3 gap-2.5">
+                <div className="relative grid grid-cols-3 gap-2.5">
                   {[
-                    { label: "Website", icon: Globe, value: "Live" },
-                    { label: "VPN", icon: Shield, value: "Secure" },
-                    { label: "CRM", icon: FolderKanban, value: "Synced" },
+                    { label: { en: "Agents live", ru: "Агентов в работе" }, icon: Bot, value: "12" },
+                    { label: { en: "Tokens / sec", ru: "Токенов / сек" }, icon: Zap, value: "8.4k" },
+                    { label: { en: "Models routed", ru: "Моделей в роутинге" }, icon: Cpu, value: "5" },
                   ].map((it, i) => (
                     <motion.div
-                      key={it.label}
+                      key={i}
                       initial={{ opacity: 0, y: 10 }}
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true }}
@@ -182,17 +213,46 @@ function Landing() {
                     >
                       <it.icon className="mb-2 size-4 text-brand" />
                       <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                        {it.label}
+                        {t(it.label, lang)}
                       </div>
                       <div className="mt-0.5 text-sm font-semibold text-foreground">{it.value}</div>
                     </motion.div>
                   ))}
                 </div>
-                <div className="mt-4 flex items-center justify-between rounded-xl border border-border bg-card/40 p-3">
+
+                {/* Live activity bars */}
+                <div className="relative mt-4 rounded-xl border border-border bg-card/40 p-3">
+                  <div className="mb-2 flex items-center justify-between">
+                    <span className="inline-flex items-center gap-2 text-[10px] uppercase tracking-wider text-muted-foreground">
+                      <Activity className="size-3 text-brand" />
+                      {lang === "en" ? "Inference load" : "Нагрузка инференса"}
+                    </span>
+                    <span className="font-mono text-[10px] text-brand">healthy</span>
+                  </div>
+                  <div className="flex h-8 items-end gap-1">
+                    {Array.from({ length: 28 }).map((_, i) => (
+                      <motion.span
+                        key={i}
+                        className="flex-1 rounded-sm bg-gradient-to-t from-brand/40 to-brand-glow"
+                        initial={{ scaleY: 0.3 }}
+                        animate={{ scaleY: [0.3, 0.4 + Math.random() * 0.6, 0.3] }}
+                        transition={{
+                          duration: 1.6 + (i % 5) * 0.2,
+                          repeat: Infinity,
+                          delay: i * 0.06,
+                          ease: "easeInOut",
+                        }}
+                        style={{ transformOrigin: "bottom" }}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <div className="relative mt-3 flex items-center justify-between rounded-xl border border-border bg-card/40 p-3">
                   <div className="flex items-center gap-2">
                     <span className="size-2 rounded-full bg-green-400 pulse-dot" />
                     <span className="text-xs text-muted-foreground">
-                      {lang === "en" ? "All systems on your servers" : "Все системы на ваших серверах"}
+                      {lang === "en" ? "All agents on your infrastructure" : "Все агенты на вашей инфраструктуре"}
                     </span>
                   </div>
                   <span className="font-mono text-[10px] text-brand">100%</span>
@@ -223,7 +283,6 @@ function Landing() {
               <div className="relative overflow-hidden rounded-3xl border border-border glass floating-card">
                 <div className="sheen-overlay" />
                 <div className="relative aspect-video w-full">
-                  {/* Decorative video placeholder — drop a <video> here when ready */}
                   <div
                     className="absolute inset-0"
                     style={{
@@ -231,7 +290,8 @@ function Landing() {
                         "radial-gradient(ellipse at 30% 30%, color-mix(in oklab, var(--brand) 55%, transparent), transparent 60%), radial-gradient(ellipse at 70% 70%, color-mix(in oklab, var(--brand-glow) 45%, transparent), transparent 60%), var(--surface)",
                     }}
                   />
-                  <div className="absolute inset-0 grid-bg opacity-60" />
+                  <NeuralWeb density={16} />
+                  <div className="absolute inset-0 grid-bg opacity-40" />
                   <div className="absolute inset-0 flex items-center justify-center">
                     <button
                       aria-label="Play"
@@ -245,7 +305,7 @@ function Landing() {
                       <Play className="relative ml-1 size-7 fill-white text-white sm:size-8" />
                     </button>
                   </div>
-                  <div className="absolute bottom-4 left-5 right-5 flex items-center justify-between text-[11px] font-mono uppercase tracking-widest text-white/80">
+                  <div className="absolute bottom-4 left-5 right-5 flex items-center justify-between font-mono text-[11px] uppercase tracking-widest text-white/80">
                     <span className="inline-flex items-center gap-2">
                       <span className="size-1.5 rounded-full bg-brand pulse-dot" />
                       {t(content.video.caption, lang)}
@@ -257,7 +317,6 @@ function Landing() {
             </div>
           </Reveal>
 
-          {/* Under-video stats block */}
           <Reveal delay={0.25}>
             <div className="relative mt-8 overflow-hidden rounded-2xl border border-border glass p-6 sm:p-8">
               <div className="sheen-overlay" />
@@ -281,11 +340,10 @@ function Landing() {
         </section>
 
         {/* SERVICES */}
-
         <Section id="services" eyebrow={t(content.services.eyebrow, lang)} title={t(content.services.title, lang)}>
           <div className="grid gap-4 sm:grid-cols-3">
             {content.services.items.map((s, i) => {
-              const Icon = s.icon === "globe" ? Globe : s.icon === "shield" ? Shield : FolderKanban;
+              const Icon = s.icon === "brain" ? Brain : s.icon === "bot" ? Bot : Workflow;
               return (
                 <Reveal key={i} delay={i * 0.1}>
                   <div className="group relative h-full overflow-hidden rounded-2xl border border-border bg-card/60 p-6 transition-all hover:-translate-y-1 hover:border-brand/40">
@@ -390,6 +448,9 @@ function Landing() {
           </div>
         </Section>
 
+        {/* WAITLIST */}
+        <WaitlistSection />
+
         {/* FINAL CTA */}
         <section id="cta" className="py-20 sm:py-28">
           <Reveal>
@@ -401,6 +462,7 @@ function Landing() {
                     "radial-gradient(ellipse at top left, color-mix(in oklab, var(--brand) 40%, transparent), transparent 60%), radial-gradient(ellipse at bottom right, color-mix(in oklab, var(--brand-glow) 35%, transparent), transparent 60%), var(--surface)",
                 }}
               />
+              <NeuralWeb density={14} />
               <div className="relative">
                 <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-brand">
                   {t(content.finalCta.eyebrow, lang)}
@@ -457,13 +519,14 @@ function Landing() {
         />
         <div className="mx-auto max-w-6xl px-5 py-14">
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-            {/* Brand */}
             <div className="lg:col-span-1">
               <a href="#top" className="flex items-center gap-2">
                 <span className="inline-flex size-7 items-center justify-center rounded-md bg-gradient-to-br from-brand to-brand-glow shadow-[0_0_18px_var(--brand)]">
                   <Sparkles className="size-3.5 text-white" />
                 </span>
-                <span className="font-display text-base font-bold tracking-tight">SOVEREIGN/CO</span>
+                <span className="font-display text-base font-bold tracking-tight">
+                  {t(content.brand, lang)}
+                </span>
               </a>
               <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
                 {t(content.footer.tagline, lang)}
@@ -474,7 +537,6 @@ function Landing() {
               </div>
             </div>
 
-            {/* Product */}
             <div>
               <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-brand">
                 {t(content.footer.columns.product, lang)}
@@ -487,7 +549,6 @@ function Landing() {
               </ul>
             </div>
 
-            {/* Company */}
             <div>
               <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-brand">
                 {t(content.footer.columns.company, lang)}
@@ -495,12 +556,11 @@ function Landing() {
               <ul className="mt-4 space-y-2.5 text-sm">
                 <li><a href="#why" className="text-muted-foreground transition-colors hover:text-foreground">{t(content.footer.links.about, lang)}</a></li>
                 <li><a href="#video" className="text-muted-foreground transition-colors hover:text-foreground">{lang === "en" ? "Watch" : "Видео"}</a></li>
-                <li><a href="#cta" className="text-muted-foreground transition-colors hover:text-foreground">{t(content.nav.cta, lang)}</a></li>
+                <li><a href="#waitlist" className="text-muted-foreground transition-colors hover:text-foreground">{t(content.nav.cta, lang)}</a></li>
                 <li><a href="#" className="text-muted-foreground transition-colors hover:text-foreground">{t(content.footer.links.privacy, lang)}</a></li>
               </ul>
             </div>
 
-            {/* Contact */}
             <div>
               <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-brand">
                 {t(content.footer.columns.contact, lang)}
@@ -527,18 +587,172 @@ function Landing() {
           </div>
 
           <div className="mt-12 flex flex-col gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
-              © 2026 SOVEREIGN/CO · {t(content.footer.rights, lang)}
+            <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+              © 2026 {t(content.brand, lang)} · {t(content.footer.rights, lang)}
             </p>
             <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
               <span className="size-1.5 rounded-full bg-green-400 pulse-dot" />
-              {lang === "en" ? "All systems online" : "Все системы в строю"}
+              {lang === "en" ? "All agents online" : "Все агенты в строю"}
             </div>
           </div>
         </div>
       </footer>
-
     </div>
+  );
+}
+
+function WaitlistSection() {
+  const { lang } = useLang();
+  const w = content.waitlist;
+  const [submitted, setSubmitted] = useState(false);
+
+  return (
+    <section id="waitlist" className="py-20 sm:py-28">
+      <Reveal>
+        <div className="relative overflow-hidden rounded-3xl border border-brand/30 floating-card">
+          {/* Layered background */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(ellipse at 0% 0%, color-mix(in oklab, var(--brand-glow) 45%, transparent), transparent 55%), radial-gradient(ellipse at 100% 100%, color-mix(in oklab, var(--accent) 35%, transparent), transparent 60%), color-mix(in oklab, var(--surface) 90%, transparent)",
+            }}
+          />
+          <NeuralWeb density={20} />
+          <div className="sheen-overlay" />
+
+          <div className="relative grid gap-10 p-8 sm:p-12 lg:grid-cols-[1.1fr_1fr] lg:p-14">
+            {/* Left: pitch + counters */}
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-brand">
+                {t(w.eyebrow, lang)}
+              </p>
+              <h2 className="mt-3 font-display text-3xl font-bold leading-tight sm:text-5xl">
+                {t(w.title, lang)}
+              </h2>
+              <p className="mt-4 max-w-lg text-base text-muted-foreground">{t(w.sub, lang)}</p>
+
+              <div className="mt-8 grid grid-cols-2 gap-3 sm:max-w-md">
+                <div className="rounded-2xl border border-border bg-card/50 p-4">
+                  <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                    {t(w.slotsLabel, lang)}
+                  </div>
+                  <div className="mt-2 flex items-end gap-2">
+                    <span className="font-display text-4xl font-bold text-gradient">{w.slots}</span>
+                    <span className="pb-1 text-xs text-muted-foreground">/ 6</span>
+                  </div>
+                  <div className="mt-3 flex gap-1">
+                    {Array.from({ length: 6 }).map((_, i) => (
+                      <span
+                        key={i}
+                        className={`h-1.5 flex-1 rounded-full ${
+                          i < w.slots ? "bg-brand shadow-[0_0_10px_var(--brand)]" : "bg-border"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <div className="rounded-2xl border border-border bg-card/50 p-4">
+                  <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                    {t(w.onWaitlistLabel, lang)}
+                  </div>
+                  <div className="mt-2 flex items-end gap-2">
+                    <span className="font-display text-4xl font-bold text-gradient">{w.onWaitlistCount}</span>
+                    <span className="pb-1 text-xs text-brand">↑ live</span>
+                  </div>
+                  <div className="mt-3 flex -space-x-1.5">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <span
+                        key={i}
+                        className="size-5 rounded-full border border-surface bg-gradient-to-br from-brand to-brand-glow"
+                        style={{ animationDelay: `${i * 0.2}s` }}
+                      />
+                    ))}
+                    <span className="ml-2 inline-flex items-center text-[11px] text-muted-foreground">
+                      +{w.onWaitlistCount - 5}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right: form */}
+            <div className="relative">
+              <div className="relative overflow-hidden rounded-2xl border border-border bg-background/60 p-6 backdrop-blur-md sm:p-7">
+                <AnimatePresence mode="wait">
+                  {!submitted ? (
+                    <motion.form
+                      key="form"
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        setSubmitted(true);
+                      }}
+                      className="space-y-3"
+                    >
+                      <div className="grid grid-cols-2 gap-3">
+                        <Field placeholder={t(w.fields.name, lang)} type="text" required />
+                        <Field placeholder={t(w.fields.company, lang)} type="text" required />
+                      </div>
+                      <Field placeholder={t(w.fields.email, lang)} type="email" required />
+                      <Field placeholder={t(w.fields.role, lang)} type="text" />
+
+                      <button
+                        type="submit"
+                        className="group relative mt-2 inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-brand px-6 py-4 text-sm font-medium text-brand-foreground shadow-[var(--shadow-glow)] transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-glow-strong)]"
+                      >
+                        <span className="sheen-overlay" />
+                        <span className="relative">{t(w.submit, lang)}</span>
+                      </button>
+                      <p className="text-center text-[11px] text-muted-foreground">
+                        {t(w.privacy, lang)}
+                      </p>
+                    </motion.form>
+                  ) : (
+                    <motion.div
+                      key="success"
+                      initial={{ opacity: 0, scale: 0.95 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      className="flex flex-col items-center gap-4 py-6 text-center"
+                    >
+                      <div className="relative inline-flex size-16 items-center justify-center rounded-full bg-brand/15 ring-1 ring-brand/40">
+                        <span className="absolute inset-0 rounded-full pulse-dot" />
+                        <Check className="relative size-7 text-brand" />
+                      </div>
+                      <p className="font-display text-lg font-semibold">{t(w.success, lang)}</p>
+                      <p className="font-mono text-[11px] uppercase tracking-widest text-brand">
+                        #{w.onWaitlistCount + 1}
+                      </p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Reveal>
+    </section>
+  );
+}
+
+function Field({
+  placeholder,
+  type = "text",
+  required,
+}: {
+  placeholder: string;
+  type?: string;
+  required?: boolean;
+}) {
+  return (
+    <input
+      type={type}
+      required={required}
+      placeholder={placeholder}
+      className="w-full rounded-xl border border-border bg-background/70 px-4 py-3.5 text-sm text-foreground placeholder:text-muted-foreground transition-all focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
+    />
   );
 }
 

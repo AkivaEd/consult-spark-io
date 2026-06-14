@@ -1,6 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion, useScroll, useTransform, AnimatePresence } from "motion/react";
-import { useRef, useState } from "react";
+import { useRef, useState, forwardRef } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import {
   ArrowRight,
   Brain,
@@ -17,6 +21,8 @@ import {
   Zap,
   Activity,
   Check,
+  Lock,
+  AlertCircle,
 } from "lucide-react";
 
 import { LangProvider, useLang, t } from "@/lib/lang";
@@ -24,6 +30,13 @@ import { content, type Lang } from "@/lib/content";
 import { FloatingBackground } from "@/components/FloatingBackground";
 import { NeuralWeb } from "@/components/NeuralWeb";
 import { Reveal } from "@/components/Reveal";
+import { trackEvent } from "@/lib/analytics";
+import {
+  getWaitlistStats,
+  submitWaitlist,
+  submitSchema,
+  type WaitlistInput,
+} from "@/lib/waitlist.functions";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -119,6 +132,7 @@ function Landing() {
           <div className="flex items-center gap-3">
             <a
               href="#waitlist"
+              onClick={() => trackEvent("cta_click", { location: "nav", label: "join_waitlist" })}
               className="hidden rounded-full bg-brand/15 px-3 py-1.5 text-[11px] font-medium text-brand ring-1 ring-brand/30 transition-all hover:bg-brand/25 sm:inline-flex"
             >
               {t(content.nav.cta, lang)}
@@ -165,6 +179,7 @@ function Landing() {
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <a
                 href="#waitlist"
+                onClick={() => trackEvent("cta_click", { location: "hero", label: "join_waitlist" })}
                 className="group inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-6 py-4 text-sm font-medium text-brand-foreground shadow-[var(--shadow-glow)] transition-all hover:shadow-[var(--shadow-glow-strong)] hover:-translate-y-0.5"
               >
                 {t(content.hero.primary, lang)}
@@ -604,13 +619,81 @@ function Landing() {
 function WaitlistSection() {
   const { lang } = useLang();
   const w = content.waitlist;
-  const [submitted, setSubmitted] = useState(false);
+  const queryClient = useQueryClient();
+
+  const fetchStats = useServerFn(getWaitlistStats);
+  const submitFn = useServerFn(submitWaitlist);
+
+  const { data: stats } = useQuery({
+    queryKey: ["waitlist-stats"],
+    queryFn: () => fetchStats(),
+    refetchInterval: 15_000,
+    staleTime: 10_000,
+    initialData: {
+      totalSlots: 6,
+      slotsLeft: w.slots,
+      onWaitlist: w.onWaitlistCount,
+      isFull: false,
+    },
+  });
+
+  const slotsLeft = stats.slotsLeft;
+  const totalSlots = stats.totalSlots;
+  const slotsTaken = totalSlots - slotsLeft;
+  const isFull = stats.isFull;
+  const onWaitlist = stats.onWaitlist;
+
+  const [result, setResult] = useState<{ queueNumber: number; onWaitlist: number } | null>(null);
+  const [serverError, setServerError] = useState<string | null>(null);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+    reset,
+  } = useForm<WaitlistInput>({
+    resolver: zodResolver(submitSchema),
+    mode: "onBlur",
+    defaultValues: { name: "", company: "", email: "", role: "" },
+  });
+
+  const mutation = useMutation({
+    mutationFn: async (values: WaitlistInput) => submitFn({ data: values }),
+    onSuccess: (res) => {
+      setServerError(null);
+      setResult({ queueNumber: res.queueNumber, onWaitlist: res.onWaitlist });
+      trackEvent("waitlist_submit_success", {
+        queue_number: res.queueNumber,
+        on_waitlist: res.onWaitlist,
+      });
+      queryClient.invalidateQueries({ queryKey: ["waitlist-stats"] });
+      reset();
+    },
+    onError: (err: unknown) => {
+      const msg = err instanceof Error ? err.message : String(err);
+      const key = msg.includes("WAITLIST_FULL")
+        ? "full"
+        : msg.includes("ALREADY_REGISTERED")
+          ? "duplicate"
+          : "generic";
+      setServerError(t(w.errors[key], lang));
+      trackEvent("waitlist_submit_error", { reason: key });
+    },
+  });
+
+  const onSubmit = (values: WaitlistInput) => {
+    setServerError(null);
+    trackEvent("waitlist_submit_attempt", { role: values.role, company: values.company });
+    mutation.mutate(values);
+  };
+
+  const fieldError = (key: keyof WaitlistInput) =>
+    errors[key] ? t(w.errors[key], lang) : undefined;
 
   return (
     <section id="waitlist" className="py-20 sm:py-28">
       <Reveal>
         <div className="relative overflow-hidden rounded-3xl border border-brand/30 floating-card">
-          {/* Layered background */}
           <div
             className="absolute inset-0"
             style={{
@@ -622,15 +705,16 @@ function WaitlistSection() {
           <div className="sheen-overlay" />
 
           <div className="relative grid gap-10 p-8 sm:p-12 lg:grid-cols-[1.1fr_1fr] lg:p-14">
-            {/* Left: pitch + counters */}
             <div>
               <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-brand">
                 {t(w.eyebrow, lang)}
               </p>
               <h2 className="mt-3 font-display text-3xl font-bold leading-tight sm:text-5xl">
-                {t(w.title, lang)}
+                {isFull ? t(w.full.title, lang) : t(w.title, lang)}
               </h2>
-              <p className="mt-4 max-w-lg text-base text-muted-foreground">{t(w.sub, lang)}</p>
+              <p className="mt-4 max-w-lg text-base text-muted-foreground">
+                {isFull ? t(w.full.sub, lang) : t(w.sub, lang)}
+              </p>
 
               <div className="mt-8 grid grid-cols-2 gap-3 sm:max-w-md">
                 <div className="rounded-2xl border border-border bg-card/50 p-4">
@@ -638,15 +722,24 @@ function WaitlistSection() {
                     {t(w.slotsLabel, lang)}
                   </div>
                   <div className="mt-2 flex items-end gap-2">
-                    <span className="font-display text-4xl font-bold text-gradient">{w.slots}</span>
-                    <span className="pb-1 text-xs text-muted-foreground">/ 6</span>
+                    <motion.span
+                      key={slotsLeft}
+                      initial={{ scale: 0.7, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      className="font-display text-4xl font-bold text-gradient"
+                    >
+                      {slotsLeft}
+                    </motion.span>
+                    <span className="pb-1 text-xs text-muted-foreground">/ {totalSlots}</span>
                   </div>
                   <div className="mt-3 flex gap-1">
-                    {Array.from({ length: 6 }).map((_, i) => (
+                    {Array.from({ length: totalSlots }).map((_, i) => (
                       <span
                         key={i}
-                        className={`h-1.5 flex-1 rounded-full ${
-                          i < w.slots ? "bg-brand shadow-[0_0_10px_var(--brand)]" : "bg-border"
+                        className={`h-1.5 flex-1 rounded-full transition-colors ${
+                          i < slotsTaken
+                            ? "bg-muted-foreground/30"
+                            : "bg-brand shadow-[0_0_10px_var(--brand)]"
                         }`}
                       />
                     ))}
@@ -657,7 +750,14 @@ function WaitlistSection() {
                     {t(w.onWaitlistLabel, lang)}
                   </div>
                   <div className="mt-2 flex items-end gap-2">
-                    <span className="font-display text-4xl font-bold text-gradient">{w.onWaitlistCount}</span>
+                    <motion.span
+                      key={onWaitlist}
+                      initial={{ y: -6, opacity: 0 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      className="font-display text-4xl font-bold text-gradient"
+                    >
+                      {onWaitlist}
+                    </motion.span>
                     <span className="pb-1 text-xs text-brand">↑ live</span>
                   </div>
                   <div className="mt-3 flex -space-x-1.5">
@@ -665,56 +765,25 @@ function WaitlistSection() {
                       <span
                         key={i}
                         className="size-5 rounded-full border border-surface bg-gradient-to-br from-brand to-brand-glow"
-                        style={{ animationDelay: `${i * 0.2}s` }}
                       />
                     ))}
                     <span className="ml-2 inline-flex items-center text-[11px] text-muted-foreground">
-                      +{w.onWaitlistCount - 5}
+                      +{Math.max(0, onWaitlist - 5)}
                     </span>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Right: form */}
             <div className="relative">
               <div className="relative overflow-hidden rounded-2xl border border-border bg-background/60 p-6 backdrop-blur-md sm:p-7">
                 <AnimatePresence mode="wait">
-                  {!submitted ? (
-                    <motion.form
-                      key="form"
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        setSubmitted(true);
-                      }}
-                      className="space-y-3"
-                    >
-                      <div className="grid grid-cols-2 gap-3">
-                        <Field placeholder={t(w.fields.name, lang)} type="text" required />
-                        <Field placeholder={t(w.fields.company, lang)} type="text" required />
-                      </div>
-                      <Field placeholder={t(w.fields.email, lang)} type="email" required />
-                      <Field placeholder={t(w.fields.role, lang)} type="text" />
-
-                      <button
-                        type="submit"
-                        className="group relative mt-2 inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-brand px-6 py-4 text-sm font-medium text-brand-foreground shadow-[var(--shadow-glow)] transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-glow-strong)]"
-                      >
-                        <span className="sheen-overlay" />
-                        <span className="relative">{t(w.submit, lang)}</span>
-                      </button>
-                      <p className="text-center text-[11px] text-muted-foreground">
-                        {t(w.privacy, lang)}
-                      </p>
-                    </motion.form>
-                  ) : (
+                  {result ? (
                     <motion.div
                       key="success"
                       initial={{ opacity: 0, scale: 0.95 }}
                       animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0 }}
                       className="flex flex-col items-center gap-4 py-6 text-center"
                     >
                       <div className="relative inline-flex size-16 items-center justify-center rounded-full bg-brand/15 ring-1 ring-brand/40">
@@ -722,10 +791,100 @@ function WaitlistSection() {
                         <Check className="relative size-7 text-brand" />
                       </div>
                       <p className="font-display text-lg font-semibold">{t(w.success, lang)}</p>
-                      <p className="font-mono text-[11px] uppercase tracking-widest text-brand">
-                        #{w.onWaitlistCount + 1}
+                      <div className="rounded-xl border border-brand/30 bg-brand/5 px-4 py-3">
+                        <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                          {t(w.successQueue, lang)}
+                        </div>
+                        <div className="mt-1 font-mono text-2xl font-bold text-brand">
+                          #{result.queueNumber}
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => setResult(null)}
+                        className="text-[11px] uppercase tracking-widest text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                      >
+                        {lang === "en" ? "Submit another" : "Отправить ещё"}
+                      </button>
+                    </motion.div>
+                  ) : isFull ? (
+                    <motion.div
+                      key="full"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      className="flex flex-col items-center gap-3 py-10 text-center"
+                    >
+                      <div className="inline-flex size-14 items-center justify-center rounded-full border border-border bg-card/60">
+                        <Lock className="size-6 text-brand" />
+                      </div>
+                      <p className="font-display text-lg font-semibold">{t(w.full.title, lang)}</p>
+                      <p className="max-w-xs text-sm text-muted-foreground">
+                        {t(w.full.sub, lang)}
                       </p>
                     </motion.div>
+                  ) : (
+                    <motion.form
+                      key="form"
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      onSubmit={handleSubmit(onSubmit)}
+                      noValidate
+                      className="space-y-3"
+                    >
+                      <div className="grid grid-cols-2 gap-3">
+                        <Field
+                          placeholder={t(w.fields.name, lang)}
+                          type="text"
+                          autoComplete="name"
+                          error={fieldError("name")}
+                          {...register("name")}
+                        />
+                        <Field
+                          placeholder={t(w.fields.company, lang)}
+                          type="text"
+                          autoComplete="organization"
+                          error={fieldError("company")}
+                          {...register("company")}
+                        />
+                      </div>
+                      <Field
+                        placeholder={t(w.fields.email, lang)}
+                        type="email"
+                        autoComplete="email"
+                        error={fieldError("email")}
+                        {...register("email")}
+                      />
+                      <Field
+                        placeholder={t(w.fields.role, lang)}
+                        type="text"
+                        autoComplete="organization-title"
+                        error={fieldError("role")}
+                        {...register("role")}
+                      />
+
+                      {serverError && (
+                        <div className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2.5 text-xs text-red-300">
+                          <AlertCircle className="mt-0.5 size-3.5 shrink-0" />
+                          <span>{serverError}</span>
+                        </div>
+                      )}
+
+                      <button
+                        type="submit"
+                        disabled={isSubmitting || mutation.isPending}
+                        className="group relative mt-2 inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-brand px-6 py-4 text-sm font-medium text-brand-foreground shadow-[var(--shadow-glow)] transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-glow-strong)] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+                      >
+                        <span className="sheen-overlay" />
+                        <span className="relative">
+                          {mutation.isPending || isSubmitting
+                            ? t(w.submitting, lang)
+                            : t(w.submit, lang)}
+                        </span>
+                      </button>
+                      <p className="text-center text-[11px] text-muted-foreground">
+                        {t(w.privacy, lang)}
+                      </p>
+                    </motion.form>
                   )}
                 </AnimatePresence>
               </div>
@@ -737,24 +896,32 @@ function WaitlistSection() {
   );
 }
 
-function Field({
-  placeholder,
-  type = "text",
-  required,
-}: {
-  placeholder: string;
-  type?: string;
-  required?: boolean;
-}) {
+const Field = forwardRef<
+  HTMLInputElement,
+  React.InputHTMLAttributes<HTMLInputElement> & { error?: string }
+>(({ error, className, ...props }, ref) => {
   return (
-    <input
-      type={type}
-      required={required}
-      placeholder={placeholder}
-      className="w-full rounded-xl border border-border bg-background/70 px-4 py-3.5 text-sm text-foreground placeholder:text-muted-foreground transition-all focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
-    />
+    <div className="space-y-1">
+      <input
+        ref={ref}
+        {...props}
+        aria-invalid={!!error}
+        className={`w-full rounded-xl border bg-background/70 px-4 py-3.5 text-sm text-foreground placeholder:text-muted-foreground transition-all focus:outline-none focus:ring-2 ${
+          error
+            ? "border-red-500/50 focus:border-red-500 focus:ring-red-500/30"
+            : "border-border focus:border-brand focus:ring-brand/30"
+        } ${className ?? ""}`}
+      />
+      {error && (
+        <p className="flex items-center gap-1.5 px-1 text-[11px] text-red-300">
+          <AlertCircle className="size-3" />
+          {error}
+        </p>
+      )}
+    </div>
   );
-}
+});
+Field.displayName = "Field";
 
 function Section({
   id,

@@ -176,12 +176,31 @@ export const content = {
       role: { en: "Your role", ru: "Ваша роль" },
     },
     submit: { en: "Reserve my slot →", ru: "Забронировать слот →" },
+    submitting: { en: "Reserving…", ru: "Бронируем…" },
     success: { en: "You're in. We'll reach out within 48 hours.", ru: "Вы в списке. Напишем в течение 48 часов." },
+    successQueue: { en: "Your queue number", ru: "Ваш номер в очереди" },
     privacy: {
       en: "We respond to every signup personally. No automated drip, ever.",
       ru: "Отвечаем лично каждому. Никаких авторассылок.",
     },
+    full: {
+      title: { en: "Q1 cohort is full", ru: "Когорта Q1 закрыта" },
+      sub: {
+        en: "All 6 slots are taken. Join the waitlist and we'll open Q2 first to you.",
+        ru: "Все 6 слотов заняты. Запишитесь — Q2 откроем для вас первыми.",
+      },
+    },
+    errors: {
+      generic: { en: "Something went wrong. Please try again.", ru: "Что-то пошло не так. Попробуйте ещё раз." },
+      full: { en: "All slots were just taken.", ru: "Все слоты только что заняли." },
+      duplicate: { en: "This email is already on the waitlist.", ru: "Этот email уже в вэйтлисте." },
+      name: { en: "Enter your name (min 2 chars)", ru: "Введите имя (мин 2 символа)" },
+      company: { en: "Enter your company (min 2 chars)", ru: "Введите компанию (мин 2 символа)" },
+      email: { en: "Enter a valid work email", ru: "Введите корректный email" },
+      role: { en: "Enter your role (min 2 chars)", ru: "Введите вашу роль (мин 2 символа)" },
+    },
   },
+
   finalCta: {
     eyebrow: { en: "Or just talk", ru: "Или просто пообщаемся" },
     title: { en: "Prefer a 30-min call?", ru: "Хотите 30-мин созвон?" },

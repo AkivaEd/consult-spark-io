@@ -158,9 +158,6 @@ function Landing() {
               />
               <div className="relative overflow-hidden rounded-2xl border border-border glass floating-card p-5 shadow-2xl">
                 <div className="sheen-overlay" />
-                style={{ background: "var(--gradient-brand)" }}
-              />
-              <div className="relative overflow-hidden rounded-2xl border border-border glass p-5 shadow-2xl">
                 <div className="mb-4 flex items-center gap-1.5">
                   <span className="size-2.5 rounded-full bg-red-400/70" />
                   <span className="size-2.5 rounded-full bg-yellow-400/70" />

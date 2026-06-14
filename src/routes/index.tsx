@@ -1,6 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion, useScroll, useTransform, AnimatePresence } from "motion/react";
 import { useRef, useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import {
   ArrowRight,
   Brain,
@@ -17,6 +21,8 @@ import {
   Zap,
   Activity,
   Check,
+  Lock,
+  AlertCircle,
 } from "lucide-react";
 
 import { LangProvider, useLang, t } from "@/lib/lang";
@@ -24,6 +30,13 @@ import { content, type Lang } from "@/lib/content";
 import { FloatingBackground } from "@/components/FloatingBackground";
 import { NeuralWeb } from "@/components/NeuralWeb";
 import { Reveal } from "@/components/Reveal";
+import { trackEvent } from "@/lib/analytics";
+import {
+  getWaitlistStats,
+  submitWaitlist,
+  submitSchema,
+  type WaitlistInput,
+} from "@/lib/waitlist.functions";
 
 export const Route = createFileRoute("/")({
   head: () => ({

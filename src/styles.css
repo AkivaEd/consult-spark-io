@@ -181,14 +181,14 @@
   border: 1px solid transparent;
   animation: shimmer 6s linear infinite;
 }
-@utility sheen-overlay {
+.sheen-overlay {
   position: absolute;
   inset: 0;
   overflow: hidden;
   pointer-events: none;
   border-radius: inherit;
 }
-@utility sheen-overlay::before {
+.sheen-overlay::before {
   content: "";
   position: absolute;
   top: 0;
@@ -198,6 +198,7 @@
   background: linear-gradient(90deg, transparent, color-mix(in oklab, white 18%, transparent), transparent);
   animation: sheen 8s ease-in-out infinite;
 }
+
 @utility pulse-dot { animation: pulse-ring 2.4s ease-out infinite; }
 @utility glass {
   background-color: color-mix(in oklab, var(--surface) 55%, transparent);

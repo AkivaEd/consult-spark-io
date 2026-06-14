@@ -132,6 +132,7 @@ function Landing() {
           <div className="flex items-center gap-3">
             <a
               href="#waitlist"
+              onClick={() => trackEvent("cta_click", { location: "nav", label: "join_waitlist" })}
               className="hidden rounded-full bg-brand/15 px-3 py-1.5 text-[11px] font-medium text-brand ring-1 ring-brand/30 transition-all hover:bg-brand/25 sm:inline-flex"
             >
               {t(content.nav.cta, lang)}

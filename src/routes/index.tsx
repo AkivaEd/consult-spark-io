@@ -179,6 +179,7 @@ function Landing() {
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <a
                 href="#waitlist"
+                onClick={() => trackEvent("cta_click", { location: "hero", label: "join_waitlist" })}
                 className="group inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-6 py-4 text-sm font-medium text-brand-foreground shadow-[var(--shadow-glow)] transition-all hover:shadow-[var(--shadow-glow-strong)] hover:-translate-y-0.5"
               >
                 {t(content.hero.primary, lang)}

@@ -440,20 +440,104 @@ function Landing() {
       </main>
 
       {/* FOOTER */}
-      <footer className="border-t border-border">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex size-6 items-center justify-center rounded-md bg-gradient-to-br from-brand to-brand-glow">
-              <Sparkles className="size-3 text-white" />
-            </span>
-            <span className="font-display text-sm font-bold tracking-tight">SOVEREIGN/CO</span>
+      <footer className="relative mt-10 border-t border-border">
+        <div
+          className="pointer-events-none absolute inset-x-0 -top-px h-px"
+          style={{
+            background:
+              "linear-gradient(90deg, transparent, color-mix(in oklab, var(--brand) 60%, transparent), transparent)",
+          }}
+        />
+        <div
+          className="pointer-events-none absolute inset-0 -z-10 opacity-60"
+          style={{
+            background:
+              "radial-gradient(ellipse at 20% 0%, color-mix(in oklab, var(--brand) 18%, transparent), transparent 50%), radial-gradient(ellipse at 80% 100%, color-mix(in oklab, var(--brand-glow) 18%, transparent), transparent 55%)",
+          }}
+        />
+        <div className="mx-auto max-w-6xl px-5 py-14">
+          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+            {/* Brand */}
+            <div className="lg:col-span-1">
+              <a href="#top" className="flex items-center gap-2">
+                <span className="inline-flex size-7 items-center justify-center rounded-md bg-gradient-to-br from-brand to-brand-glow shadow-[0_0_18px_var(--brand)]">
+                  <Sparkles className="size-3.5 text-white" />
+                </span>
+                <span className="font-display text-base font-bold tracking-tight">SOVEREIGN/CO</span>
+              </a>
+              <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
+                {t(content.footer.tagline, lang)}
+              </p>
+              <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-border bg-card/40 px-3 py-1.5 text-[11px] text-muted-foreground">
+                <MapPin className="size-3 text-brand" />
+                {lang === "en" ? "Remote · Worldwide" : "Удалённо · По всему миру"}
+              </div>
+            </div>
+
+            {/* Product */}
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-brand">
+                {t(content.footer.columns.product, lang)}
+              </p>
+              <ul className="mt-4 space-y-2.5 text-sm">
+                <li><a href="#services" className="text-muted-foreground transition-colors hover:text-foreground">{t(content.footer.links.services, lang)}</a></li>
+                <li><a href="#process" className="text-muted-foreground transition-colors hover:text-foreground">{t(content.footer.links.process, lang)}</a></li>
+                <li><a href="#results" className="text-muted-foreground transition-colors hover:text-foreground">{t(content.footer.links.results, lang)}</a></li>
+                <li><a href="#faq" className="text-muted-foreground transition-colors hover:text-foreground">{t(content.footer.links.faq, lang)}</a></li>
+              </ul>
+            </div>
+
+            {/* Company */}
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-brand">
+                {t(content.footer.columns.company, lang)}
+              </p>
+              <ul className="mt-4 space-y-2.5 text-sm">
+                <li><a href="#why" className="text-muted-foreground transition-colors hover:text-foreground">{t(content.footer.links.about, lang)}</a></li>
+                <li><a href="#video" className="text-muted-foreground transition-colors hover:text-foreground">{lang === "en" ? "Watch" : "Видео"}</a></li>
+                <li><a href="#cta" className="text-muted-foreground transition-colors hover:text-foreground">{t(content.nav.cta, lang)}</a></li>
+                <li><a href="#" className="text-muted-foreground transition-colors hover:text-foreground">{t(content.footer.links.privacy, lang)}</a></li>
+              </ul>
+            </div>
+
+            {/* Contact */}
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-brand">
+                {t(content.footer.columns.contact, lang)}
+              </p>
+              <ul className="mt-4 space-y-3 text-sm">
+                <li>
+                  <a href={`mailto:${content.footer.links.email}`} className="group inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground">
+                    <span className="inline-flex size-7 items-center justify-center rounded-md border border-border bg-card/60 text-brand transition-colors group-hover:border-brand/40">
+                      <Mail className="size-3.5" />
+                    </span>
+                    {content.footer.links.email}
+                  </a>
+                </li>
+                <li>
+                  <a href="#" className="group inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground">
+                    <span className="inline-flex size-7 items-center justify-center rounded-md border border-border bg-card/60 text-brand transition-colors group-hover:border-brand/40">
+                      <Send className="size-3.5" />
+                    </span>
+                    {content.footer.links.telegram}
+                  </a>
+                </li>
+              </ul>
+            </div>
           </div>
-          <p className="max-w-md text-xs text-muted-foreground">{t(content.footer.tagline, lang)}</p>
-          <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
-            © 2026 · {t(content.footer.rights, lang)}
-          </p>
+
+          <div className="mt-12 flex flex-col gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+              © 2026 SOVEREIGN/CO · {t(content.footer.rights, lang)}
+            </p>
+            <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+              <span className="size-1.5 rounded-full bg-green-400 pulse-dot" />
+              {lang === "en" ? "All systems online" : "Все системы в строю"}
+            </div>
+          </div>
         </div>
       </footer>
+
     </div>
   );
 }

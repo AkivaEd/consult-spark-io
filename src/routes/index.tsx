@@ -202,7 +202,86 @@ function Landing() {
           </Reveal>
         </motion.section>
 
+        {/* VIDEO */}
+        <section id="video" className="py-20 sm:py-24">
+          <Reveal>
+            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-brand">
+              {t(content.video.eyebrow, lang)}
+            </p>
+            <h2 className="mt-3 max-w-2xl font-display text-3xl font-bold leading-tight sm:text-5xl">
+              {t(content.video.title, lang)}
+            </h2>
+            <p className="mt-4 max-w-xl text-base text-muted-foreground">{t(content.video.sub, lang)}</p>
+          </Reveal>
+
+          <Reveal delay={0.15}>
+            <div className="relative mt-10 levitate">
+              <div
+                className="absolute -inset-10 rounded-[2.5rem] opacity-70 blur-3xl"
+                style={{ background: "var(--gradient-brand)" }}
+              />
+              <div className="relative overflow-hidden rounded-3xl border border-border glass floating-card">
+                <div className="sheen-overlay" />
+                <div className="relative aspect-video w-full">
+                  {/* Decorative video placeholder — drop a <video> here when ready */}
+                  <div
+                    className="absolute inset-0"
+                    style={{
+                      background:
+                        "radial-gradient(ellipse at 30% 30%, color-mix(in oklab, var(--brand) 55%, transparent), transparent 60%), radial-gradient(ellipse at 70% 70%, color-mix(in oklab, var(--brand-glow) 45%, transparent), transparent 60%), var(--surface)",
+                    }}
+                  />
+                  <div className="absolute inset-0 grid-bg opacity-60" />
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <button
+                      aria-label="Play"
+                      className="group relative inline-flex size-20 items-center justify-center rounded-full border border-white/20 bg-white/10 backdrop-blur-md transition-all hover:scale-110 sm:size-24"
+                    >
+                      <span className="absolute inset-0 rounded-full pulse-dot" />
+                      <span
+                        className="absolute inset-0 rounded-full opacity-70 blur-xl"
+                        style={{ background: "var(--brand)" }}
+                      />
+                      <Play className="relative ml-1 size-7 fill-white text-white sm:size-8" />
+                    </button>
+                  </div>
+                  <div className="absolute bottom-4 left-5 right-5 flex items-center justify-between text-[11px] font-mono uppercase tracking-widest text-white/80">
+                    <span className="inline-flex items-center gap-2">
+                      <span className="size-1.5 rounded-full bg-brand pulse-dot" />
+                      {t(content.video.caption, lang)}
+                    </span>
+                    <span>00:90</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+
+          {/* Under-video stats block */}
+          <Reveal delay={0.25}>
+            <div className="relative mt-8 overflow-hidden rounded-2xl border border-border glass p-6 sm:p-8">
+              <div className="sheen-overlay" />
+              <div className="relative grid grid-cols-2 gap-6 sm:grid-cols-4">
+                {content.underVideo.items.map((it, i) => {
+                  const value = typeof it.v === "string" ? it.v : t(it.v, lang);
+                  return (
+                    <div key={i} className="flex flex-col gap-1">
+                      <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                        {t(it.k, lang)}
+                      </span>
+                      <span className="font-display text-2xl font-bold text-gradient sm:text-3xl">
+                        {value}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </Reveal>
+        </section>
+
         {/* SERVICES */}
+
         <Section id="services" eyebrow={t(content.services.eyebrow, lang)} title={t(content.services.title, lang)}>
           <div className="grid gap-4 sm:grid-cols-3">
             {content.services.items.map((s, i) => {

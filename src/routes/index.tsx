@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion, useScroll, useTransform } from "motion/react";
 import { useRef, useState } from "react";
-import { ArrowRight, Globe, Shield, FolderKanban, Plus, Minus, Sparkles } from "lucide-react";
+import { ArrowRight, Globe, Shield, FolderKanban, Plus, Minus, Sparkles, Play, Mail, Send, MapPin } from "lucide-react";
 
 import { LangProvider, useLang, t } from "@/lib/lang";
 import { content, type Lang } from "@/lib/content";
@@ -151,9 +151,13 @@ function Landing() {
 
           {/* Floating product visualization */}
           <Reveal delay={0.4}>
-            <div className="relative mt-16 drift-y">
+            <div className="relative mt-16 levitate">
               <div
-                className="absolute -inset-6 rounded-[2rem] opacity-60 blur-2xl"
+                className="absolute -inset-8 rounded-[2rem] opacity-70 blur-3xl"
+                style={{ background: "var(--gradient-brand)" }}
+              />
+              <div className="relative overflow-hidden rounded-2xl border border-border glass floating-card p-5 shadow-2xl">
+                <div className="sheen-overlay" />
                 style={{ background: "var(--gradient-brand)" }}
               />
               <div className="relative overflow-hidden rounded-2xl border border-border glass p-5 shadow-2xl">

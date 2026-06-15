@@ -194,11 +194,42 @@ export const content = {
       generic: { en: "Something went wrong. Please try again.", ru: "Что-то пошло не так. Попробуйте ещё раз." },
       full: { en: "All slots were just taken.", ru: "Все слоты только что заняли." },
       duplicate: { en: "This email is already on the waitlist.", ru: "Этот email уже в вэйтлисте." },
+      rate_limited: {
+        en: "Too many attempts. Please try again in an hour.",
+        ru: "Слишком много попыток. Попробуйте через час.",
+      },
+      too_fast: {
+        en: "Please wait a few seconds before retrying.",
+        ru: "Подождите пару секунд перед повторной отправкой.",
+      },
       name: { en: "Enter your name (min 2 chars)", ru: "Введите имя (мин 2 символа)" },
       company: { en: "Enter your company (min 2 chars)", ru: "Введите компанию (мин 2 символа)" },
       email: { en: "Enter a valid work email", ru: "Введите корректный email" },
       role: { en: "Enter your role (min 2 chars)", ru: "Введите вашу роль (мин 2 символа)" },
     },
+    viewQueue: { en: "View full waitlist →", ru: "Посмотреть весь вэйтлист →" },
+  },
+
+  queue: {
+    title: { en: "Q1 cohort is full — see the queue", ru: "Когорта Q1 заполнена — очередь" },
+    sub: {
+      en: "All 6 production slots are taken. Below is everyone holding a queue position for Q2. Your position is locked the moment you sign up.",
+      ru: "Все 6 слотов закрыты. Ниже все, кто держит позицию в очереди на Q2. Позиция фиксируется в момент регистрации.",
+    },
+    headers: {
+      position: { en: "#", ru: "№" },
+      who: { en: "Who", ru: "Кто" },
+      company: { en: "Company", ru: "Компания" },
+      role: { en: "Role", ru: "Роль" },
+      joined: { en: "Joined", ru: "Зашёл" },
+    },
+    placeholder: {
+      en: "Earlier signups are hidden for privacy. Only recent live entries are shown.",
+      ru: "Ранние записи скрыты для приватности. Показываем только недавние живые заявки.",
+    },
+    backHome: { en: "← Back home", ru: "← На главную" },
+    joinAgain: { en: "Q2 waitlist opens soon — get notified", ru: "Q2-вэйтлист откроется скоро — подпишитесь" },
+    emptyLive: { en: "No live entries yet — be the first.", ru: "Пока нет живых записей — будьте первым." },
   },
 
   finalCta: {

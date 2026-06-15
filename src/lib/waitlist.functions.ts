@@ -72,11 +72,14 @@ export const submitSchema = z.object({
     .trim()
     .min(2, "At least 2 characters")
     .max(80, "Too long"),
-  // honeypot — must be empty
-  website: z.string().optional().default(""),
 });
 
 export type WaitlistInput = z.infer<typeof submitSchema>;
+
+// Server accepts an optional honeypot field; if filled, treated as spam.
+const serverSchema = submitSchema.extend({
+  website: z.string().max(0).optional(),
+});
 
 function maskName(name: string) {
   const parts = name.trim().split(/\s+/);

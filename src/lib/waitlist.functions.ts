@@ -121,7 +121,7 @@ export const getWaitlistQueue = createServerFn({ method: "GET" }).handler(async 
 });
 
 export const submitWaitlist = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => submitSchema.parse(data))
+  .inputValidator((raw: unknown) => serverSchema.parse(raw))
   .handler(async ({ data }) => {
     const now = Date.now();
 

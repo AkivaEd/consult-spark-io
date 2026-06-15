@@ -640,11 +640,15 @@ function WaitlistSection() {
     },
     onError: (err: unknown) => {
       const msg = err instanceof Error ? err.message : String(err);
-      const key = msg.includes("WAITLIST_FULL")
+      const key: keyof typeof w.errors = msg.includes("WAITLIST_FULL")
         ? "full"
         : msg.includes("ALREADY_REGISTERED")
           ? "duplicate"
-          : "generic";
+          : msg.includes("RATE_LIMITED")
+            ? "rate_limited"
+            : msg.includes("TOO_FAST")
+              ? "too_fast"
+              : "generic";
       setServerError(t(w.errors[key], lang));
       trackEvent("waitlist_submit_error", { reason: key });
     },

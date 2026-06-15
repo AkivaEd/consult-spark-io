@@ -1,6 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion, useScroll, useTransform, AnimatePresence } from "motion/react";
-import { useRef, useState, forwardRef } from "react";
+import { useRef, useState, forwardRef, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -23,6 +23,9 @@ import {
   Check,
   Lock,
   AlertCircle,
+  Menu,
+  X,
+  Users,
 } from "lucide-react";
 
 import { LangProvider, useLang, t } from "@/lib/lang";
@@ -105,42 +108,8 @@ function Landing() {
       </div>
 
       {/* Nav */}
-      <nav className="sticky top-0 z-50 glass">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
-          <a href="#top" className="flex items-center gap-2">
-            <span className="inline-flex size-7 items-center justify-center rounded-md bg-gradient-to-br from-brand to-brand-glow shadow-[0_0_18px_var(--brand)]">
-              <Sparkles className="size-3.5 text-white" />
-            </span>
-            <span className="font-display text-base font-bold tracking-tight">
-              {t(content.brand, lang)}
-            </span>
-          </a>
-          <div className="hidden items-center gap-7 text-xs text-muted-foreground sm:flex">
-            <a href="#services" className="hover:text-foreground transition-colors">
-              {t(content.nav.services, lang)}
-            </a>
-            <a href="#why" className="hover:text-foreground transition-colors">
-              {t(content.nav.why, lang)}
-            </a>
-            <a href="#process" className="hover:text-foreground transition-colors">
-              {t(content.nav.process, lang)}
-            </a>
-            <a href="#faq" className="hover:text-foreground transition-colors">
-              {t(content.nav.faq, lang)}
-            </a>
-          </div>
-          <div className="flex items-center gap-3">
-            <a
-              href="#waitlist"
-              onClick={() => trackEvent("cta_click", { location: "nav", label: "join_waitlist" })}
-              className="hidden rounded-full bg-brand/15 px-3 py-1.5 text-[11px] font-medium text-brand ring-1 ring-brand/30 transition-all hover:bg-brand/25 sm:inline-flex"
-            >
-              {t(content.nav.cta, lang)}
-            </a>
-            <LangSwitch />
-          </div>
-        </div>
-      </nav>
+      <GlassNav />
+
 
       <main id="top" className="mx-auto max-w-6xl px-5">
         {/* HERO */}
@@ -671,11 +640,15 @@ function WaitlistSection() {
     },
     onError: (err: unknown) => {
       const msg = err instanceof Error ? err.message : String(err);
-      const key = msg.includes("WAITLIST_FULL")
+      const key: keyof typeof w.errors = msg.includes("WAITLIST_FULL")
         ? "full"
         : msg.includes("ALREADY_REGISTERED")
           ? "duplicate"
-          : "generic";
+          : msg.includes("RATE_LIMITED")
+            ? "rate_limited"
+            : msg.includes("TOO_FAST")
+              ? "too_fast"
+              : "generic";
       setServerError(t(w.errors[key], lang));
       trackEvent("waitlist_submit_error", { reason: key });
     },
@@ -811,7 +784,7 @@ function WaitlistSection() {
                       key="full"
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
-                      className="flex flex-col items-center gap-3 py-10 text-center"
+                      className="flex flex-col items-center gap-4 py-10 text-center"
                     >
                       <div className="inline-flex size-14 items-center justify-center rounded-full border border-border bg-card/60">
                         <Lock className="size-6 text-brand" />
@@ -820,7 +793,16 @@ function WaitlistSection() {
                       <p className="max-w-xs text-sm text-muted-foreground">
                         {t(w.full.sub, lang)}
                       </p>
+                      <Link
+                        to="/queue"
+                        onClick={() => trackEvent("cta_click", { location: "waitlist_full", label: "view_queue" })}
+                        className="mt-2 inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-medium text-brand-foreground shadow-[var(--shadow-glow)] transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-glow-strong)]"
+                      >
+                        <Users className="size-4" />
+                        {t(w.viewQueue, lang)}
+                      </Link>
                     </motion.div>
+
                   ) : (
                     <motion.form
                       key="form"
@@ -969,5 +951,201 @@ function FaqRow({ q, a, last }: { q: string; a: string; last: boolean }) {
         <p className="px-6 pb-6 text-sm leading-relaxed text-muted-foreground">{a}</p>
       </motion.div>
     </div>
+  );
+}
+
+function GlassNav() {
+  const { lang } = useLang();
+  const [open, setOpen] = useState(false);
+
+  // Lock body scroll while menu open
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
+  const links = [
+    { href: "#services", label: content.nav.services },
+    { href: "#why", label: content.nav.why },
+    { href: "#process", label: content.nav.process },
+    { href: "#faq", label: content.nav.faq },
+  ];
+
+  return (
+    <>
+      <nav className="sticky top-0 z-50 glass">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
+          <a href="#top" className="flex items-center gap-2">
+            <span className="inline-flex size-7 items-center justify-center rounded-md bg-gradient-to-br from-brand to-brand-glow shadow-[0_0_18px_var(--brand)]">
+              <Sparkles className="size-3.5 text-white" />
+            </span>
+            <span className="font-display text-base font-bold tracking-tight">
+              {t(content.brand, lang)}
+            </span>
+          </a>
+          <div className="hidden items-center gap-7 text-xs text-muted-foreground md:flex">
+            {links.map((l) => (
+              <a key={l.href} href={l.href} className="hover:text-foreground transition-colors">
+                {t(l.label, lang)}
+              </a>
+            ))}
+          </div>
+          <div className="flex items-center gap-3">
+            <a
+              href="#waitlist"
+              onClick={() => trackEvent("cta_click", { location: "nav", label: "join_waitlist" })}
+              className="hidden rounded-full bg-brand/15 px-3 py-1.5 text-[11px] font-medium text-brand ring-1 ring-brand/30 transition-all hover:bg-brand/25 md:inline-flex"
+            >
+              {t(content.nav.cta, lang)}
+            </a>
+            <LangSwitch />
+            <button
+              aria-label="Menu"
+              aria-expanded={open}
+              onClick={() => {
+                setOpen((o) => !o);
+                trackEvent("nav_burger_toggle", { open: !open });
+              }}
+              className="relative inline-flex size-9 items-center justify-center rounded-full border border-border bg-card/60 text-foreground transition-all hover:border-brand/50 hover:shadow-[0_0_18px_color-mix(in_oklab,var(--brand)_50%,transparent)] md:hidden"
+            >
+              <AnimatePresence initial={false} mode="wait">
+                {open ? (
+                  <motion.span
+                    key="x"
+                    initial={{ rotate: -90, opacity: 0, scale: 0.6 }}
+                    animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                    exit={{ rotate: 90, opacity: 0, scale: 0.6 }}
+                    transition={{ duration: 0.25 }}
+                    className="absolute inset-0 grid place-items-center"
+                  >
+                    <X className="size-4" />
+                  </motion.span>
+                ) : (
+                  <motion.span
+                    key="m"
+                    initial={{ rotate: 90, opacity: 0, scale: 0.6 }}
+                    animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                    exit={{ rotate: -90, opacity: 0, scale: 0.6 }}
+                    transition={{ duration: 0.25 }}
+                    className="absolute inset-0 grid place-items-center"
+                  >
+                    <Menu className="size-4" />
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      {/* Burger overlay */}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            key="overlay"
+            className="fixed inset-0 z-40 md:hidden"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            {/* Backdrop */}
+            <motion.div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "radial-gradient(ellipse at 30% 20%, color-mix(in oklab, var(--brand) 30%, transparent), transparent 60%), radial-gradient(ellipse at 70% 80%, color-mix(in oklab, var(--brand-glow) 25%, transparent), transparent 60%), color-mix(in oklab, var(--background) 92%, transparent)",
+                backdropFilter: "blur(24px)",
+                WebkitBackdropFilter: "blur(24px)",
+              }}
+              initial={{ clipPath: "circle(0% at calc(100% - 36px) 36px)" }}
+              animate={{ clipPath: "circle(150% at calc(100% - 36px) 36px)" }}
+              exit={{ clipPath: "circle(0% at calc(100% - 36px) 36px)" }}
+              transition={{ duration: 0.6, ease: [0.19, 1, 0.22, 1] }}
+              onClick={() => setOpen(false)}
+            />
+
+            <div className="pointer-events-none absolute inset-0 opacity-60">
+              <NeuralWeb density={12} />
+            </div>
+
+            <motion.div
+              className="relative z-10 mx-auto flex h-full max-w-6xl flex-col px-6 pt-24"
+              initial="closed"
+              animate="open"
+              exit="closed"
+              variants={{
+                open: { transition: { staggerChildren: 0.07, delayChildren: 0.15 } },
+                closed: { transition: { staggerChildren: 0.04, staggerDirection: -1 } },
+              }}
+            >
+              {links.map((l) => (
+                <motion.a
+                  key={l.href}
+                  href={l.href}
+                  onClick={() => setOpen(false)}
+                  variants={{
+                    open: { opacity: 1, y: 0, filter: "blur(0px)" },
+                    closed: { opacity: 0, y: 20, filter: "blur(8px)" },
+                  }}
+                  transition={{ duration: 0.5, ease: [0.19, 1, 0.22, 1] }}
+                  className="group flex items-center justify-between border-b border-border/60 py-5 font-display text-3xl font-bold tracking-tight text-foreground"
+                >
+                  <span className="bg-gradient-to-r from-foreground to-foreground bg-[length:0%_2px] bg-left-bottom bg-no-repeat transition-[background-size] duration-500 group-hover:bg-[length:100%_2px]">
+                    {t(l.label, lang)}
+                  </span>
+                  <ArrowRight className="size-5 text-brand opacity-0 transition-all group-hover:translate-x-1 group-hover:opacity-100" />
+                </motion.a>
+              ))}
+
+              <motion.div
+                variants={{
+                  open: { opacity: 1, y: 0 },
+                  closed: { opacity: 0, y: 20 },
+                }}
+                transition={{ duration: 0.5, ease: [0.19, 1, 0.22, 1] }}
+                className="mt-8 flex flex-col gap-3"
+              >
+                <a
+                  href="#waitlist"
+                  onClick={() => {
+                    trackEvent("cta_click", { location: "burger", label: "join_waitlist" });
+                    setOpen(false);
+                  }}
+                  className="group inline-flex items-center justify-center gap-2 rounded-2xl bg-brand px-6 py-4 text-sm font-medium text-brand-foreground shadow-[var(--shadow-glow)] transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-glow-strong)]"
+                >
+                  {t(content.nav.cta, lang)}
+                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+                </a>
+                <Link
+                  to="/queue"
+                  onClick={() => {
+                    trackEvent("cta_click", { location: "burger", label: "view_queue" });
+                    setOpen(false);
+                  }}
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl border border-border bg-white/[0.04] px-6 py-4 text-sm font-medium text-foreground transition-all hover:border-brand/40"
+                >
+                  <Users className="size-4" />
+                  {t(content.waitlist.viewQueue, lang)}
+                </Link>
+              </motion.div>
+
+              <motion.p
+                variants={{
+                  open: { opacity: 1, y: 0 },
+                  closed: { opacity: 0, y: 20 },
+                }}
+                transition={{ duration: 0.6, delay: 0.1 }}
+                className="mt-auto pb-10 pt-10 font-mono text-[10px] uppercase tracking-widest text-muted-foreground"
+              >
+                © 2026 {t(content.brand, lang)}
+              </motion.p>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

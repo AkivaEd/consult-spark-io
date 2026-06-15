@@ -108,42 +108,8 @@ function Landing() {
       </div>
 
       {/* Nav */}
-      <nav className="sticky top-0 z-50 glass">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
-          <a href="#top" className="flex items-center gap-2">
-            <span className="inline-flex size-7 items-center justify-center rounded-md bg-gradient-to-br from-brand to-brand-glow shadow-[0_0_18px_var(--brand)]">
-              <Sparkles className="size-3.5 text-white" />
-            </span>
-            <span className="font-display text-base font-bold tracking-tight">
-              {t(content.brand, lang)}
-            </span>
-          </a>
-          <div className="hidden items-center gap-7 text-xs text-muted-foreground sm:flex">
-            <a href="#services" className="hover:text-foreground transition-colors">
-              {t(content.nav.services, lang)}
-            </a>
-            <a href="#why" className="hover:text-foreground transition-colors">
-              {t(content.nav.why, lang)}
-            </a>
-            <a href="#process" className="hover:text-foreground transition-colors">
-              {t(content.nav.process, lang)}
-            </a>
-            <a href="#faq" className="hover:text-foreground transition-colors">
-              {t(content.nav.faq, lang)}
-            </a>
-          </div>
-          <div className="flex items-center gap-3">
-            <a
-              href="#waitlist"
-              onClick={() => trackEvent("cta_click", { location: "nav", label: "join_waitlist" })}
-              className="hidden rounded-full bg-brand/15 px-3 py-1.5 text-[11px] font-medium text-brand ring-1 ring-brand/30 transition-all hover:bg-brand/25 sm:inline-flex"
-            >
-              {t(content.nav.cta, lang)}
-            </a>
-            <LangSwitch />
-          </div>
-        </div>
-      </nav>
+      <GlassNav />
+
 
       <main id="top" className="mx-auto max-w-6xl px-5">
         {/* HERO */}

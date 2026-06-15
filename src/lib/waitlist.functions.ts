@@ -78,7 +78,7 @@ export type WaitlistInput = z.infer<typeof submitSchema>;
 
 // Server accepts an optional honeypot field; if filled, treated as spam.
 const serverSchema = submitSchema.extend({
-  website: z.string().max(0).optional(),
+  website: z.string().max(255).optional(),
 });
 
 function maskName(name: string) {

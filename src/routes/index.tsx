@@ -784,7 +784,7 @@ function WaitlistSection() {
                       key="full"
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
-                      className="flex flex-col items-center gap-3 py-10 text-center"
+                      className="flex flex-col items-center gap-4 py-10 text-center"
                     >
                       <div className="inline-flex size-14 items-center justify-center rounded-full border border-border bg-card/60">
                         <Lock className="size-6 text-brand" />
@@ -793,7 +793,16 @@ function WaitlistSection() {
                       <p className="max-w-xs text-sm text-muted-foreground">
                         {t(w.full.sub, lang)}
                       </p>
+                      <Link
+                        to="/queue"
+                        onClick={() => trackEvent("cta_click", { location: "waitlist_full", label: "view_queue" })}
+                        className="mt-2 inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-medium text-brand-foreground shadow-[var(--shadow-glow)] transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-glow-strong)]"
+                      >
+                        <Users className="size-4" />
+                        {t(w.viewQueue, lang)}
+                      </Link>
                     </motion.div>
+
                   ) : (
                     <motion.form
                       key="form"
